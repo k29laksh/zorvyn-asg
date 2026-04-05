@@ -1,66 +1,86 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useStore } from '@/store/useStore';
+import Sidebar from '@/components/Sidebar';
+import Header from '@/components/Header';
+import SummaryCards from '@/components/SummaryCards';
+import BalanceTrendChart from '@/components/BalanceTrendChart';
+import SpendingBreakdown from '@/components/SpendingBreakdown';
+import TransactionList from '@/components/TransactionList';
+import InsightsSection from '@/components/InsightsSection';
+import { useEffect, useState } from 'react';
 
 export default function Home() {
+  const activeSection = useStore(s => s.activeSection);
+  const darkMode = useStore(s => s.darkMode);
+  const sidebarOpen = useStore(s => s.sidebarOpen);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
+
+  useEffect(() => {
+    if (mounted) {
+      document.documentElement.classList.toggle('dark', darkMode);
+      document.body.className = darkMode
+        ? 'bg-slate-950 text-slate-100 min-h-screen font-sans antialiased'
+        : 'bg-slate-50 text-slate-800 min-h-screen font-sans antialiased';
+    }
+  }, [darkMode, mounted]);
+
+  if (!mounted) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen gap-4 bg-slate-950 text-slate-400">
+        <div className="w-10 h-10 border-3 border-slate-700 border-t-indigo-500 rounded-full animate-spin" />
+        <p>Loading dashboard...</p>
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="flex min-h-screen">
+      <Sidebar />
+      <div className={`flex-1 min-h-screen flex flex-col ${sidebarOpen ? 'lg:ml-60' : 'lg:ml-[72px]'}`}>
+        <Header />
+        <main className="flex-1 p-4 md:p-6 lg:p-7 max-w-[1440px] w-full mx-auto">
+          {activeSection === 'dashboard' && (
+            <div className="animate-fade-in">
+              <SummaryCards />
+              <div className="grid grid-cols-1 xl:grid-cols-5 gap-5 mb-6">
+                <div className="xl:col-span-3">
+                  <BalanceTrendChart />
+                </div>
+                <div className="xl:col-span-2">
+                  <SpendingBreakdown />
+                </div>
+              </div>
+              <div>
+                <h2 className={`text-lg md:text-xl font-bold mb-5 ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+                  Recent Transactions
+                </h2>
+                <TransactionList />
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'transactions' && (
+            <div className="animate-fade-in">
+              <h2 className={`text-lg md:text-xl font-bold mb-5 ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+                All Transactions
+              </h2>
+              <TransactionList />
+            </div>
+          )}
+
+          {activeSection === 'insights' && (
+            <div className="animate-fade-in">
+              <h2 className={`text-lg md:text-xl font-bold mb-5 ${darkMode ? 'text-slate-100' : 'text-slate-800'}`}>
+                Financial Insights
+              </h2>
+              <InsightsSection />
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
